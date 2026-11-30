@@ -11,7 +11,8 @@ import pandas as pd
 import pyodbc
 import streamlit as st
 
-from db_connection import extract_sql_error, get_connection
+from db_connection import exec_non_query_proc, extract_sql_error, fetch_dataframe
+from ui_shared import render_connection_sidebar
 
 
 UNIT_OPTIONS = ["Cái", "Ổ", "Hộp", "Ly", "Phần", "Gói"]
@@ -32,12 +33,7 @@ def fetch_products(conn_cfg: dict) -> pd.DataFrame:
         FROM dbo.PRODUCT AS p
         ORDER BY p.Product_id ASC;
     """
-    with get_connection(**conn_cfg) as conn:
-        cur = conn.cursor()
-        cur.execute(query)
-        cols = [desc[0] for desc in cur.description]
-        rows = [tuple(r) for r in cur.fetchall()]
-    return pd.DataFrame(rows, columns=cols)
+    return fetch_dataframe(conn_cfg, query)
 
 
 def suggest_next_product_id(df: pd.DataFrame) -> str:
@@ -48,50 +44,6 @@ def suggest_next_product_id(df: pd.DataFrame) -> str:
             if pid.startswith("PRD") and pid[3:].isdigit():
                 max_num = max(max_num, int(pid[3:]))
     return f"PRD{max_num + 1:03d}"
-
-
-def call_insert_product(
-    conn_cfg: dict,
-    product_id: str,
-    name: str,
-    unit: str,
-    product_group: str,
-    list_price: float,
-) -> None:
-    """Invoke sp_InsertProduct via pyodbc."""
-    with get_connection(**conn_cfg) as conn:
-        cur = conn.cursor()
-        cur.execute(
-            "EXEC dbo.sp_InsertProduct ?, ?, ?, ?, ?",
-            (product_id, name, unit, product_group, list_price),
-        )
-        conn.commit()
-
-
-def call_update_product(
-    conn_cfg: dict,
-    product_id: str,
-    name: str,
-    unit: str,
-    product_group: str,
-    list_price: float,
-) -> None:
-    """Invoke sp_UpdateProduct via pyodbc."""
-    with get_connection(**conn_cfg) as conn:
-        cur = conn.cursor()
-        cur.execute(
-            "EXEC dbo.sp_UpdateProduct ?, ?, ?, ?, ?",
-            (product_id, name, unit, product_group, list_price),
-        )
-        conn.commit()
-
-
-def call_delete_product(conn_cfg: dict, product_id: str) -> None:
-    """Invoke sp_DeleteProduct via pyodbc."""
-    with get_connection(**conn_cfg) as conn:
-        cur = conn.cursor()
-        cur.execute("EXEC dbo.sp_DeleteProduct ?", (product_id,))
-        conn.commit()
 
 
 def validate_client_inputs(
@@ -109,32 +61,14 @@ def validate_client_inputs(
 
 def main() -> None:
     st.set_page_config(
-        page_title="Bakery Shop - Quản lý Sản phẩm (Mục 3.1)",
+        page_title="Quản lý Sản phẩm (Mục 3.1)",
         page_icon="🥐",
         layout="wide",
     )
 
-    st.title("🥐 Quản lý Danh mục Sản phẩm (Mục 3.1 - TV2)")
-    st.caption(
-        "Kết nối trực tiếp MS SQL Server (`BakeryShopDB`) và gọi Stored Procedures "
-        "`sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct`."
-    )
+    conn_cfg = render_connection_sidebar()
 
-    # Sidebar: Database connection & demo mode settings
     with st.sidebar:
-        st.header("🔌 Kết nối CSDL")
-        server = st.text_input("SQL Server", value=r".\SQLEXPRESS")
-        database = st.text_input("Database", value="BakeryShopDB")
-        auth_mode = st.radio(
-            "Xác thực", ["Windows Authentication", "SQL Server Login (sa)"]
-        )
-        username = None
-        password = None
-        use_win_auth = auth_mode == "Windows Authentication"
-        if not use_win_auth:
-            username = st.text_input("Username", value="sa")
-            password = st.text_input("Password", type="password", value="Bakery@2026")
-
         st.divider()
         bypass_client_check = st.checkbox(
             "🧪 Bỏ qua kiểm tra ở UI (test lỗi trực tiếp từ SP trong SQL Server)",
@@ -142,21 +76,17 @@ def main() -> None:
             help="Bật tùy chọn này khi demo vấn đáp để chứng minh Stored Procedure ở SQL Server tự bắt lỗi và ném THROW.",
         )
 
-    conn_cfg = {
-        "server": server,
-        "database": database,
-        "use_windows_auth": use_win_auth,
-        "username": username,
-        "password": password,
-    }
+    st.title("🥐 Quản lý Danh mục Sản phẩm (Mục 3.1 - TV2)")
+    st.caption(
+        "Kết nối trực tiếp MS SQL Server (`BakeryShopDB`) và gọi Stored Procedures "
+        "`sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct`."
+    )
 
-    # Load product catalog
     try:
         df_products = fetch_products(conn_cfg)
-        st.sidebar.success(f"Đã kết nối! ({len(df_products)} sản phẩm)")
+        st.sidebar.info(f"Hiện có {len(df_products)} sản phẩm trong `PRODUCT`")
     except Exception as exc:
-        st.sidebar.error("Không thể kết nối CSDL")
-        st.error(f"Lỗi kết nối tới SQL Server: {extract_sql_error(exc)}")
+        st.error(f"Lỗi tải danh sách sản phẩm: {extract_sql_error(exc)}")
         return
 
     col_left, col_right = st.columns([1.05, 1.25], gap="large")
@@ -205,13 +135,16 @@ def main() -> None:
                     st.error(f"Lỗi dữ liệu đầu vào: {client_err}")
                 else:
                     try:
-                        call_insert_product(
+                        exec_non_query_proc(
                             conn_cfg,
-                            new_id.strip(),
-                            new_name.strip(),
-                            new_unit,
-                            new_group,
-                            float(new_price),
+                            "sp_InsertProduct",
+                            (
+                                new_id.strip(),
+                                new_name.strip(),
+                                new_unit,
+                                new_group,
+                                float(new_price),
+                            ),
                         )
                         st.success(
                             f"Đã thêm thành công sản phẩm **{new_id.strip()} - {new_name.strip()}** qua `sp_InsertProduct`!"
@@ -288,13 +221,16 @@ def main() -> None:
                         st.error(f"Lỗi dữ liệu đầu vào: {client_err}")
                     else:
                         try:
-                            call_update_product(
+                            exec_non_query_proc(
                                 conn_cfg,
-                                sel["Product_id"],
-                                upd_name.strip(),
-                                upd_unit,
-                                upd_group,
-                                float(upd_price),
+                                "sp_UpdateProduct",
+                                (
+                                    sel["Product_id"],
+                                    upd_name.strip(),
+                                    upd_unit,
+                                    upd_group,
+                                    float(upd_price),
+                                ),
                             )
                             st.success(
                                 f"Đã cập nhật thành công sản phẩm **{sel['Product_id']}** qua `sp_UpdateProduct`!"
@@ -342,7 +278,9 @@ def main() -> None:
                     use_container_width=True,
                 ):
                     try:
-                        call_delete_product(conn_cfg, del_row["Product_id"])
+                        exec_non_query_proc(
+                            conn_cfg, "sp_DeleteProduct", (del_row["Product_id"],)
+                        )
                         st.success(
                             f"Đã xóa sản phẩm **{del_row['Product_id']} - {del_row['Name']}** qua `sp_DeleteProduct`!"
                         )
