@@ -11,10 +11,13 @@ database-assignment-2/
 ├── sql/
 │   ├── schema_database.sql                       # DDL tạo DB BakeryShopDB & 20 bảng
 │   ├── 02_insert_sample_data_part1_tv2.sql       # Dữ liệu mẫu 10 bảng đầu (TV2)
+│   ├── 02_insert_sample_data_part2_tv3.sql       # Dữ liệu mẫu 10 bảng sau (TV3)
 │   ├── 02_sp_product_crud_contract_tv1_draft.sql # Bản khung tham chiếu ban đầu (TV2)
 │   ├── procedures_product.sql                    # 3 Stored Procedures CRUD PRODUCT (Mục 2.1 - TV1)
 │   ├── 03_triggers_tv2.sql                       # 2 bộ Triggers (Mục 2.2 - TV2)
-│   └── 03_test_triggers_tv2.sql                  # Script kiểm thử tự động 2 Triggers (TV2)
+│   ├── 03_test_triggers_tv2.sql                  # Script kiểm thử tự động 2 Triggers (TV2)
+│   ├── 04_procedures_query_tv3.sql               # 2 Stored Procedures truy vấn (Mục 2.3 - TV3)
+│   └── 05_functions_tv4.sql                      # 2 Functions dùng Cursor (Mục 2.4 - TV4)
 ├── app/
 │   ├── Home.py                                   # Trang chủ & Dashboard kiểm tra kết nối DB
 │   ├── db_connection.py                          # Module kết nối MS SQL Server & helper gọi SP/Function
@@ -65,6 +68,15 @@ sqlcmd -S "localhost" -C -b -f 65001 -i sql/03_triggers_tv2.sql
 
 # 5. (Tùy chọn) Chạy test Triggers (tự dọn dữ liệu TEST_* sau khi chạy)
 sqlcmd -S "localhost" -C -b -f 65001 -i sql/03_test_triggers_tv2.sql
+
+# 6. Nạp dữ liệu mẫu nửa sau (10 bảng sau - TV3)
+sqlcmd -S "localhost" -C -b -f 65001 -i sql/02_insert_sample_data_part2_tv3.sql
+
+# 7. Tạo 2 Stored Procedures truy vấn (Mục 2.3 - TV3)
+sqlcmd -S "localhost" -C -b -f 65001 -i sql/04_procedures_query_tv3.sql
+
+# 8. Tạo 2 Functions dùng Cursor (Mục 2.4 - TV4)
+sqlcmd -S "localhost" -C -b -f 65001 -i sql/05_functions_tv4.sql
 ```
 
 > **Lưu ý cho thành viên nạp dữ liệu mẫu 10 bảng nửa sau:**  
