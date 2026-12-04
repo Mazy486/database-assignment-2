@@ -1,6 +1,6 @@
 """
 Assignment 2 - Bakery Shop Management System
-Section 3.1 (TV2): Product Management UI (Insert / Update / Delete)
+Section 3.1 (Member 2): Product Management UI (Insert / Update / Delete)
 All DML operations strictly invoke Section 2.1 Stored Procedures:
   - dbo.sp_InsertProduct
   - dbo.sp_UpdateProduct
@@ -15,8 +15,16 @@ from db_connection import exec_non_query_proc, extract_sql_error, fetch_datafram
 from ui_shared import render_connection_sidebar
 
 
-UNIT_OPTIONS = ["Cái", "Ổ", "Hộp", "Ly", "Phần", "Gói"]
-GROUP_OPTIONS = ["Bánh mì", "Bánh ngọt", "Bánh kem", "Thức uống"]
+UNIT_OPTIONS = ["Piece", "Loaf", "Box", "Cup", "Serving", "Pack"]
+GROUP_OPTIONS = ["Bread", "Pastry", "Cake", "Beverage"]
+
+
+def opt_index(options: list[str], value: str) -> tuple[list[str], int]:
+    """Ensure a DB value outside preset options can still be selected."""
+    opts = list(options)
+    if value not in opts:
+        opts.insert(0, value)
+    return opts, opts.index(value)
 
 
 def fetch_products(conn_cfg: dict) -> pd.DataFrame:
@@ -49,19 +57,19 @@ def suggest_next_product_id(df: pd.DataFrame) -> str:
 def validate_client_inputs(
     product_id: str, name: str, list_price: float
 ) -> str | None:
-    """Return a clear Vietnamese error string if basic client validation fails."""
+    """Return a clear English error string if basic client validation fails."""
     if not product_id.strip():
-        return "Mã sản phẩm không được để trống."
-    if len(name.strip()) < 3 or len(name.strip()) > 120:
-        return "Tên sản phẩm phải dài từ 3 đến 120 ký tự."
-    if list_price <= 0 or list_price > 5_000_000:
-        return "Giá bán niêm yết phải > 0 và ≤ 5.000.000 VNĐ."
+        return "Product ID cannot be empty."
+    if not name.strip() or len(name.strip()) > 120:
+        return "Product Name must be between 1 and 120 characters."
+    if list_price <= 0:
+        return "List price must be greater than 0."
     return None
 
 
 def main() -> None:
     st.set_page_config(
-        page_title="Quản lý Sản phẩm (Mục 3.1)",
+        page_title="Product Management (Section 3.1)",
         page_icon="🥐",
         layout="wide",
     )
@@ -71,50 +79,50 @@ def main() -> None:
     with st.sidebar:
         st.divider()
         bypass_client_check = st.checkbox(
-            "🧪 Bỏ qua kiểm tra ở UI (test lỗi trực tiếp từ SP trong SQL Server)",
+            "🧪 Bypass UI validation (test SQL Server SP errors directly)",
             value=False,
-            help="Bật tùy chọn này khi demo vấn đáp để chứng minh Stored Procedure ở SQL Server tự bắt lỗi và ném THROW.",
+            help="Enable this during demo to prove Stored Procedures in SQL Server validate inputs and throw detailed errors.",
         )
 
-    st.title("🥐 Quản lý Danh mục Sản phẩm (Mục 3.1 - TV2)")
+    st.title("🥐 Product Catalog Management (Section 3.1 - Member 2)")
     st.caption(
-        "Kết nối trực tiếp MS SQL Server (`BakeryShopDB`) và gọi Stored Procedures "
+        "Connected directly to MS SQL Server (`BakeryShopDB`) via Stored Procedures "
         "`sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct`."
     )
 
     try:
         df_products = fetch_products(conn_cfg)
-        st.sidebar.info(f"Hiện có {len(df_products)} sản phẩm trong `PRODUCT`")
+        st.sidebar.info(f"Currently {len(df_products)} products in `PRODUCT`")
     except Exception as exc:
-        st.error(f"Lỗi tải danh sách sản phẩm: {extract_sql_error(exc)}")
+        st.error(f"Failed to load products: {extract_sql_error(exc)}")
         return
 
     col_left, col_right = st.columns([1.05, 1.25], gap="large")
 
     with col_left:
         tab_add, tab_edit, tab_del = st.tabs(
-            ["➕ Thêm mới", "✏️ Cập nhật", "🗑️ Xóa sản phẩm"]
+            ["➕ Insert", "✏️ Update", "🗑️ Delete"]
         )
 
         # ------------------------------------------------------------------
         # TAB 1: INSERT PRODUCT (sp_InsertProduct)
         # ------------------------------------------------------------------
         with tab_add:
-            st.subheader("Thêm sản phẩm mới (`sp_InsertProduct`)")
+            st.subheader("Insert New Product (`sp_InsertProduct`)")
             suggested_id = suggest_next_product_id(df_products)
             with st.form("form_insert_product", clear_on_submit=False):
-                new_id = st.text_input("Mã sản phẩm (Product_id)", value=suggested_id)
+                new_id = st.text_input("Product ID (Product_id)", value=suggested_id)
                 new_name = st.text_input(
-                    "Tên bánh / thức uống", placeholder="VD: Bánh su kem vani"
+                    "Product Name", placeholder="e.g., Vanilla Cream Puff"
                 )
                 c1, c2 = st.columns(2)
                 with c1:
-                    new_unit = st.selectbox("Đơn vị tính", UNIT_OPTIONS)
+                    new_unit = st.selectbox("Unit", UNIT_OPTIONS)
                 with c2:
-                    new_group = st.selectbox("Nhóm sản phẩm", GROUP_OPTIONS)
-                min_val = -100000.0 if bypass_client_check else 1000.0
+                    new_group = st.selectbox("Product Group", GROUP_OPTIONS)
+                min_val = -100000.0 if bypass_client_check else 0.01
                 new_price = st.number_input(
-                    "Giá niêm yết (VNĐ)",
+                    "List Price (VND)",
                     min_value=min_val,
                     max_value=10_000_000.0,
                     value=35000.0,
@@ -122,7 +130,7 @@ def main() -> None:
                     format="%.2f",
                 )
                 submitted_add = st.form_submit_button(
-                    "💾 Thêm sản phẩm", type="primary", use_container_width=True
+                    "💾 Insert Product", type="primary", use_container_width=True
                 )
 
             if submitted_add:
@@ -132,7 +140,7 @@ def main() -> None:
                     else validate_client_inputs(new_id, new_name, new_price)
                 )
                 if client_err:
-                    st.error(f"Lỗi dữ liệu đầu vào: {client_err}")
+                    st.error(f"Input validation error: {client_err}")
                 else:
                     try:
                         exec_non_query_proc(
@@ -147,26 +155,26 @@ def main() -> None:
                             ),
                         )
                         st.success(
-                            f"Đã thêm thành công sản phẩm **{new_id.strip()} - {new_name.strip()}** qua `sp_InsertProduct`!"
+                            f"Inserted product **{new_id.strip()} - {new_name.strip()}** via `sp_InsertProduct`!"
                         )
                         st.rerun()
                     except (pyodbc.Error, Exception) as exc:
-                        st.error(f"❌ Lỗi từ SQL Server: {extract_sql_error(exc)}")
+                        st.error(f"❌ SQL Server error: {extract_sql_error(exc)}")
 
         # ------------------------------------------------------------------
         # TAB 2: UPDATE PRODUCT (sp_UpdateProduct)
         # ------------------------------------------------------------------
         with tab_edit:
-            st.subheader("Cập nhật sản phẩm (`sp_UpdateProduct`)")
+            st.subheader("Update Product (`sp_UpdateProduct`)")
             if df_products.empty:
-                st.info("Chưa có sản phẩm nào trong bảng PRODUCT.")
+                st.info("No products found in PRODUCT.")
             else:
                 options_edit = {
                     f"{row['Product_id']} — {row['Name']}": row
                     for _, row in df_products.iterrows()
                 }
                 selected_label = st.selectbox(
-                    "Chọn sản phẩm cần sửa",
+                    "Select product to update",
                     list(options_edit.keys()),
                     key="edit_select",
                 )
@@ -174,31 +182,23 @@ def main() -> None:
 
                 with st.form("form_update_product"):
                     st.text_input(
-                        "Mã sản phẩm", value=sel["Product_id"], disabled=True
+                        "Product ID", value=sel["Product_id"], disabled=True
                     )
-                    upd_name = st.text_input("Tên sản phẩm", value=sel["Name"])
+                    upd_name = st.text_input("Product Name", value=sel["Name"])
                     c1, c2 = st.columns(2)
                     with c1:
-                        unit_idx = (
-                            UNIT_OPTIONS.index(sel["Unit"])
-                            if sel["Unit"] in UNIT_OPTIONS
-                            else 0
-                        )
+                        units, unit_idx = opt_index(UNIT_OPTIONS, sel["Unit"])
                         upd_unit = st.selectbox(
-                            "Đơn vị tính", UNIT_OPTIONS, index=unit_idx
+                            "Unit", units, index=unit_idx
                         )
                     with c2:
-                        grp_idx = (
-                            GROUP_OPTIONS.index(sel["Product_group"])
-                            if sel["Product_group"] in GROUP_OPTIONS
-                            else 0
-                        )
+                        groups, grp_idx = opt_index(GROUP_OPTIONS, sel["Product_group"])
                         upd_group = st.selectbox(
-                            "Nhóm sản phẩm", GROUP_OPTIONS, index=grp_idx
+                            "Product Group", groups, index=grp_idx
                         )
-                    min_upd_val = -100000.0 if bypass_client_check else 1000.0
+                    min_upd_val = -100000.0 if bypass_client_check else 0.01
                     upd_price = st.number_input(
-                        "Giá niêm yết (VNĐ)",
+                        "List Price (VND)",
                         min_value=min_upd_val,
                         max_value=10_000_000.0,
                         value=float(sel["List_price"]),
@@ -206,7 +206,7 @@ def main() -> None:
                         format="%.2f",
                     )
                     submitted_upd = st.form_submit_button(
-                        "✅ Lưu cập nhật", type="primary", use_container_width=True
+                        "✅ Save Changes", type="primary", use_container_width=True
                     )
 
                 if submitted_upd:
@@ -218,7 +218,7 @@ def main() -> None:
                         )
                     )
                     if client_err:
-                        st.error(f"Lỗi dữ liệu đầu vào: {client_err}")
+                        st.error(f"Input validation error: {client_err}")
                     else:
                         try:
                             exec_non_query_proc(
@@ -233,30 +233,30 @@ def main() -> None:
                                 ),
                             )
                             st.success(
-                                f"Đã cập nhật thành công sản phẩm **{sel['Product_id']}** qua `sp_UpdateProduct`!"
+                                f"Updated product **{sel['Product_id']}** via `sp_UpdateProduct`!"
                             )
                             st.rerun()
                         except (pyodbc.Error, Exception) as exc:
-                            st.error(f"❌ Lỗi từ SQL Server: {extract_sql_error(exc)}")
+                            st.error(f"❌ SQL Server error: {extract_sql_error(exc)}")
 
         # ------------------------------------------------------------------
         # TAB 3: DELETE PRODUCT (sp_DeleteProduct)
         # ------------------------------------------------------------------
         with tab_del:
-            st.subheader("Xóa sản phẩm (`sp_DeleteProduct`)")
+            st.subheader("Delete Product (`sp_DeleteProduct`)")
             st.caption(
-                "Quy tắc nghiệp vụ: Chỉ cho phép xóa khi sản phẩm chưa có lịch sử mẻ nướng (`DAILY_STOCK`) "
-                "và chưa phát sinh dòng đơn hàng (`ORDER_ITEM`)."
+                "Business rule: Deletion is allowed ONLY when the product has no baking history (`DAILY_STOCK`) "
+                "and no sales line items (`ORDER_ITEM`)."
             )
             if df_products.empty:
-                st.info("Chưa có sản phẩm nào để xóa.")
+                st.info("No products available to delete.")
             else:
                 options_del = {
-                    f"{row['Product_id']} — {row['Name']} (Mẻ nướng: {row['StockBatchCount']}, Đơn: {row['OrderLineCount']})": row
+                    f"{row['Product_id']} — {row['Name']} (Batches: {row['StockBatchCount']}, Order lines: {row['OrderLineCount']})": row
                     for _, row in df_products.iterrows()
                 }
                 del_label = st.selectbox(
-                    "Chọn sản phẩm cần xóa",
+                    "Select product to delete",
                     list(options_del.keys()),
                     key="delete_select",
                 )
@@ -264,15 +264,15 @@ def main() -> None:
 
                 if del_row["StockBatchCount"] > 0 or del_row["OrderLineCount"] > 0:
                     st.warning(
-                        "⚠️ Sản phẩm này đã có dữ liệu phát sinh trong `DAILY_STOCK` hoặc `ORDER_ITEM`. "
-                        "Bạn vẫn có thể nhấn Xóa để kiểm tra `sp_DeleteProduct` từ chối và báo lỗi từ CSDL."
+                        "⚠️ This product is referenced in `DAILY_STOCK` or `ORDER_ITEM`. "
+                        "You can still click Delete to verify `sp_DeleteProduct` rejects it with a database error."
                     )
 
                 confirm_del = st.checkbox(
-                    f"Tôi xác nhận muốn xóa sản phẩm `{del_row['Product_id']} - {del_row['Name']}`"
+                    f"I confirm deleting product `{del_row['Product_id']} - {del_row['Name']}`"
                 )
                 if st.button(
-                    "🗑️ Xóa sản phẩm",
+                    "🗑️ Delete Product",
                     type="secondary",
                     disabled=not confirm_del,
                     use_container_width=True,
@@ -282,23 +282,23 @@ def main() -> None:
                             conn_cfg, "sp_DeleteProduct", (del_row["Product_id"],)
                         )
                         st.success(
-                            f"Đã xóa sản phẩm **{del_row['Product_id']} - {del_row['Name']}** qua `sp_DeleteProduct`!"
+                            f"Deleted product **{del_row['Product_id']} - {del_row['Name']}** via `sp_DeleteProduct`!"
                         )
                         st.rerun()
                     except (pyodbc.Error, Exception) as exc:
-                        st.error(f"❌ Lỗi từ SQL Server: {extract_sql_error(exc)}")
+                        st.error(f"❌ SQL Server error: {extract_sql_error(exc)}")
 
     with col_right:
-        st.subheader("📋 Danh sách sản phẩm hiện tại (`dbo.PRODUCT`)")
+        st.subheader("📋 Current Product List (`dbo.PRODUCT`)")
         display_df = df_products.rename(
             columns={
-                "Product_id": "Mã SP",
-                "Name": "Tên sản phẩm",
-                "Unit": "Đơn vị",
-                "Product_group": "Nhóm",
-                "List_price": "Giá bán (VNĐ)",
-                "StockBatchCount": "Số mẻ nướng",
-                "OrderLineCount": "Số dòng đơn",
+                "Product_id": "Product ID",
+                "Name": "Product Name",
+                "Unit": "Unit",
+                "Product_group": "Group",
+                "List_price": "List Price (VND)",
+                "StockBatchCount": "Stock Batches",
+                "OrderLineCount": "Order Lines",
             }
         )
         st.dataframe(
@@ -306,7 +306,7 @@ def main() -> None:
             use_container_width=True,
             hide_index=True,
             column_config={
-                "Giá bán (VNĐ)": st.column_config.NumberColumn(format="%,.0f đ"),
+                "List Price (VND)": st.column_config.NumberColumn(format="%,.0f VND"),
             },
         )
 

@@ -137,11 +137,11 @@ GO
 -- P1.1 All products, default sort (name ASC): 10 products, PRD001 has 3 batches
 EXEC dbo.sp_SearchProductStock;
 
--- P1.2 Filter group + sort by price DESC: only 'Bánh kem' (PRD007 380k, PRD006 120k, PRD008 55k)
-EXEC dbo.sp_SearchProductStock @Product_group = N'Bánh kem', @Sort_by = 'price', @Sort_desc = 1;
+-- P1.2 Filter group + sort by price DESC: only 'Cake' (PRD007 380k, PRD006 120k, PRD008 55k)
+EXEC dbo.sp_SearchProductStock @Product_group = N'Cake', @Sort_by = 'price', @Sort_desc = 1;
 
--- P1.3 Keyword + date range: 'Bánh mì' batches on 2026-11-30 only (STK003, STK004, STK010)
-EXEC dbo.sp_SearchProductStock @Keyword = N'Bánh mì', @From_date = '2026-11-30', @To_date = '2026-11-30', @Sort_by = 'date', @Sort_desc = 1;
+-- P1.3 Keyword + date range: 'Bread' / 'Baguette' batches on 2026-11-30 only (STK003, STK010)
+EXEC dbo.sp_SearchProductStock @Keyword = N'Baguette', @From_date = '2026-11-30', @To_date = '2026-11-30', @Sort_by = 'date', @Sort_desc = 1;
 
 -- P1.4 Errors -> 50032 / 50033 / 50034
 EXEC dbo.sp_SearchProductStock @Min_price = 100000, @Max_price = 50000;
@@ -149,22 +149,22 @@ EXEC dbo.sp_SearchProductStock @From_date = '2026-12-01', @To_date = '2026-11-01
 EXEC dbo.sp_SearchProductStock @Sort_by = 'abc';
 
 -- P2.1 Default (Completed): expected
---   Bánh kem   : 3 orders, 8 qty, 895,000
---   Bánh mì    : 5 orders, 20 qty, 440,000
---   Bánh ngọt  : 2 orders, 8 qty, 244,000
---   Thức uống  : 1 order, 3 qty, 112,000
+--   Cake     : 3 orders, 8 qty, 895,000
+--   Bread    : 5 orders, 20 qty, 440,000
+--   Pastry   : 2 orders, 8 qty, 244,000
+--   Beverage : 1 order, 3 qty, 112,000
 EXEC dbo.sp_RevenueByProductGroup;
 
--- P2.2 HAVING: Min_revenue = 300000 -> only Bánh kem and Bánh mì
+-- P2.2 HAVING: Min_revenue = 300000 -> only Cake and Bread
 EXEC dbo.sp_RevenueByProductGroup @Min_revenue = 300000;
 
--- P2.3 HAVING on orders: Min_orders = 3 -> Bánh kem and Bánh mì
+-- P2.3 HAVING on orders: Min_orders = 3 -> Cake and Bread
 EXEC dbo.sp_RevenueByProductGroup @Min_orders = 3;
 
--- P2.4 Cancelled orders: only 'Bánh ngọt' (ORD009, 170,000)
+-- P2.4 Cancelled orders: only 'Pastry' (ORD009, 170,000)
 EXEC dbo.sp_RevenueByProductGroup @Status = 'Cancelled';
 
--- P2.5 Date filter 2026-11-29 only: Bánh mì (75,000) and Bánh ngọt (76,000)
+-- P2.5 Date filter 2026-11-29 only: Bread (75,000) and Pastry (76,000)
 EXEC dbo.sp_RevenueByProductGroup @From_date = '2026-11-29', @To_date = '2026-11-29';
 
 -- P2.6 Errors -> 50041 / 50042

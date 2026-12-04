@@ -22,8 +22,8 @@ def detect_odbc_driver() -> str:
         if drv in installed:
             return drv
     raise RuntimeError(
-        "Không tìm thấy ODBC Driver cho SQL Server. "
-        "Vui lòng cài Microsoft ODBC Driver 18 for SQL Server."
+        "No SQL Server ODBC Driver found. "
+        "Please install Microsoft ODBC Driver 18 for SQL Server."
     )
 
 
@@ -88,7 +88,7 @@ def _normalize_proc_name(proc_name: str) -> str:
     """Ensure a stored procedure/function name is schema-qualified safely."""
     clean = proc_name.strip()
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?", clean):
-        raise ValueError(f"Tên đối tượng SQL không hợp lệ: {proc_name}")
+        raise ValueError(f"Invalid SQL object name: {proc_name}")
     return clean if "." in clean else f"dbo.{clean}"
 
 

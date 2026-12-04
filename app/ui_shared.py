@@ -21,16 +21,16 @@ def render_connection_sidebar() -> dict[str, Any]:
     state = st.session_state["conn_state"]
 
     with st.sidebar:
-        st.header("🔌 Kết nối CSDL")
+        st.header("🔌 Database Connection")
         state["server"] = st.text_input(
             "SQL Server",
             value=state["server"],
-            help="Dùng 'localhost' cho Default Instance (MSSQLSERVER) hoặc '.\\SQLEXPRESS' cho bản Express.",
+            help="Use 'localhost' for the Default Instance (MSSQLSERVER) or '.\\SQLEXPRESS' for SQL Express.",
         )
         state["database"] = st.text_input("Database", value=state["database"])
         auth_options = ["Windows Authentication", "SQL Server Login (sa)"]
         state["auth_mode"] = st.radio(
-            "Xác thực",
+            "Authentication",
             auth_options,
             index=auth_options.index(state["auth_mode"]),
         )
@@ -52,10 +52,10 @@ def render_connection_sidebar() -> dict[str, Any]:
     try:
         with get_connection(**conn_cfg) as conn:
             conn.cursor().execute("SELECT 1")
-        st.sidebar.success(f"Đã kết nối `{conn_cfg['database']}`")
+        st.sidebar.success(f"Connected to `{conn_cfg['database']}`")
     except Exception as exc:
-        st.sidebar.error("Chưa kết nối được SQL Server")
-        st.error(f"Lỗi kết nối tới SQL Server: {extract_sql_error(exc)}")
+        st.sidebar.error("Failed to connect to SQL Server")
+        st.error(f"SQL Server connection error: {extract_sql_error(exc)}")
         st.stop()
 
     return conn_cfg

@@ -9,10 +9,10 @@
 --   4. KITCHEN_STAFF
 --   5. KITCHEN_MANAGER
 --   6. ADMIN
---   7. ACTIVITY_LOG
---   8. SUPPLIER
---   9. INGREDIENT
---  10. PRODUCT
+--   7. SUPPLIER
+--   8. INGREDIENT
+--   9. PRODUCT
+--  10. ACTIVITY_LOG
 -- ============================================================================
 USE BakeryShopDB;
 GO
@@ -28,33 +28,33 @@ GO
 INSERT INTO EMPLOYEE (Employee_id, User_id, Fullname, Username, Password, Role, Is_active, Super_id)
 VALUES
     -- Top-level Admin (no supervisor)
-    ('EMP001', 'USR001', N'Võ Khánh Băng',      'bang.vo',      'HASH_SHA256_EMP001', 'Admin',           1, NULL),
+    ('EMP001', 'USR001', N'Vo Khanh Bang',       'bang.vo',      'HASH_SHA256_EMP001', 'Admin',           1, NULL),
     -- Additional Admins supervised by top-level Admin
-    ('EMP002', 'USR002', N'Lê Đăng Khải',       'khai.le',      'HASH_SHA256_EMP002', 'Admin',           1, 'EMP001'),
-    ('EMP003', 'USR003', N'Phạm Lâm Tuấn Anh',  'anh.pham',     'HASH_SHA256_EMP003', 'Admin',           1, 'EMP001'),
-    ('EMP004', 'USR004', N'Huỳnh Lê Nghi Quân', 'quan.huynh',   'HASH_SHA256_EMP004', 'Admin',           1, 'EMP001'),
-    ('EMP005', 'USR005', N'Nguyễn Minh Tâm',    'tam.nguyen',   'HASH_SHA256_EMP005', 'Admin',           0, 'EMP001'),
+    ('EMP002', 'USR002', N'Le Dang Khai',        'khai.le',      'HASH_SHA256_EMP002', 'Admin',           1, 'EMP001'),
+    ('EMP003', 'USR003', N'Pham Lam Tuan Anh',   'anh.pham',     'HASH_SHA256_EMP003', 'Admin',           1, 'EMP001'),
+    ('EMP004', 'USR004', N'Huynh Le Nghi Quan',  'quan.huynh',   'HASH_SHA256_EMP004', 'Admin',           1, 'EMP001'),
+    ('EMP005', 'USR005', N'Nguyen Minh Tam',     'tam.nguyen',   'HASH_SHA256_EMP005', 'Admin',           0, 'EMP001'),
 
     -- Kitchen Managers supervised by Admin
-    ('EMP006', 'USR006', N'Trần Quốc Bảo',      'bao.tran',     'HASH_SHA256_EMP006', 'Kitchen_manager', 1, 'EMP001'),
-    ('EMP007', 'USR007', N'Lý Ngọc Hân',        'han.ly',       'HASH_SHA256_EMP007', 'Kitchen_manager', 1, 'EMP001'),
-    ('EMP008', 'USR008', N'Đỗ Hoàng Nam',       'nam.do',       'HASH_SHA256_EMP008', 'Kitchen_manager', 1, 'EMP002'),
-    ('EMP009', 'USR009', N'Phan Thảo Vy',       'vy.phan',      'HASH_SHA256_EMP009', 'Kitchen_manager', 1, 'EMP002'),
-    ('EMP010', 'USR010', N'Bùi Tuấn Kiệt',      'kiet.bui',     'HASH_SHA256_EMP010', 'Kitchen_manager', 0, 'EMP001'),
+    ('EMP006', 'USR006', N'Tran Quoc Bao',       'bao.tran',     'HASH_SHA256_EMP006', 'Kitchen_manager', 1, 'EMP001'),
+    ('EMP007', 'USR007', N'Ly Ngoc Han',         'han.ly',       'HASH_SHA256_EMP007', 'Kitchen_manager', 1, 'EMP001'),
+    ('EMP008', 'USR008', N'Do Hoang Nam',        'nam.do',       'HASH_SHA256_EMP008', 'Kitchen_manager', 1, 'EMP002'),
+    ('EMP009', 'USR009', N'Phan Thao Vy',        'vy.phan',      'HASH_SHA256_EMP009', 'Kitchen_manager', 1, 'EMP002'),
+    ('EMP010', 'USR010', N'Bui Tuan Kiet',       'kiet.bui',     'HASH_SHA256_EMP010', 'Kitchen_manager', 0, 'EMP001'),
 
     -- Cashiers supervised by Admin
-    ('EMP011', 'USR011', N'Nguyễn Ngọc Mai',    'mai.nguyen',   'HASH_SHA256_EMP011', 'Cashier',         1, 'EMP001'),
-    ('EMP012', 'USR012', N'Lê Thị Thu Hà',      'ha.le',        'HASH_SHA256_EMP012', 'Cashier',         1, 'EMP001'),
-    ('EMP013', 'USR013', N'Trần Minh Đức',      'duc.tran',     'HASH_SHA256_EMP013', 'Cashier',         1, 'EMP002'),
-    ('EMP014', 'USR014', N'Phạm Quỳnh Anh',     'qanh.pham',    'HASH_SHA256_EMP014', 'Cashier',         1, 'EMP003'),
-    ('EMP015', 'USR015', N'Hoàng Gia Huy',      'huy.hoang',    'HASH_SHA256_EMP015', 'Cashier',         0, 'EMP001'),
+    ('EMP011', 'USR011', N'Nguyen Ngoc Mai',     'mai.nguyen',   'HASH_SHA256_EMP011', 'Cashier',         1, 'EMP001'),
+    ('EMP012', 'USR012', N'Le Thi Thu Ha',       'ha.le',        'HASH_SHA256_EMP012', 'Cashier',         1, 'EMP001'),
+    ('EMP013', 'USR013', N'Tran Minh Duc',       'duc.tran',     'HASH_SHA256_EMP013', 'Cashier',         1, 'EMP002'),
+    ('EMP014', 'USR014', N'Pham Quynh Anh',      'qanh.pham',    'HASH_SHA256_EMP014', 'Cashier',         1, 'EMP003'),
+    ('EMP015', 'USR015', N'Hoang Gia Huy',       'huy.hoang',    'HASH_SHA256_EMP015', 'Cashier',         0, 'EMP001'),
 
     -- Kitchen Staff supervised by Kitchen Managers
-    ('EMP016', 'USR016', N'Đặng Văn Hùng',      'hung.dang',    'HASH_SHA256_EMP016', 'Kitchen_staff',   1, 'EMP006'),
-    ('EMP017', 'USR017', N'Vũ Thị Lan Hương',   'huong.vu',     'HASH_SHA256_EMP017', 'Kitchen_staff',   1, 'EMP006'),
-    ('EMP018', 'USR018', N'Ngô Thanh Tùng',     'tung.ngo',     'HASH_SHA256_EMP018', 'Kitchen_staff',   1, 'EMP007'),
-    ('EMP019', 'USR019', N'Trương Mỹ Linh',     'linh.truong',  'HASH_SHA256_EMP019', 'Kitchen_staff',   1, 'EMP008'),
-    ('EMP020', 'USR020', N'Hồ Quang Vinh',      'vinh.ho',      'HASH_SHA256_EMP020', 'Kitchen_staff',   1, 'EMP009');
+    ('EMP016', 'USR016', N'Dang Van Hung',       'hung.dang',    'HASH_SHA256_EMP016', 'Kitchen_staff',   1, 'EMP006'),
+    ('EMP017', 'USR017', N'Vu Thi Lan Huong',    'huong.vu',     'HASH_SHA256_EMP017', 'Kitchen_staff',   1, 'EMP006'),
+    ('EMP018', 'USR018', N'Ngo Thanh Tung',      'tung.ngo',     'HASH_SHA256_EMP018', 'Kitchen_staff',   1, 'EMP007'),
+    ('EMP019', 'USR019', N'Truong My Linh',      'linh.truong',  'HASH_SHA256_EMP019', 'Kitchen_staff',   1, 'EMP008'),
+    ('EMP020', 'USR020', N'Ho Quang Vinh',       'vinh.ho',      'HASH_SHA256_EMP020', 'Kitchen_staff',   1, 'EMP009');
 GO
 
 -- ============================================================================
@@ -141,12 +141,12 @@ GO
 -- ============================================================================
 INSERT INTO SUPPLIER (Supplier_id, Name, Phone, Street, District, City)
 VALUES
-    ('SUP001', N'Công ty TNHH Bột Mì Đại Phong',         '02838221100', N'120 Nguyễn Văn Linh',  N'Quận 7',       N'TP. Hồ Chí Minh'),
-    ('SUP002', N'Công ty CP Sữa & Bơ Nhập Khẩu An Phú',  '02839332211', N'45 Võ Văn Tần',        N'Quận 3',       N'TP. Hồ Chí Minh'),
-    ('SUP003', N'Trang Trại Trứng Sạch Đồng Nai',        '02513884455', N'78 Quốc lộ 1A',        N'Trảng Bom',    N'Đồng Nai'),
-    ('SUP004', N'Công ty TNHH Cacao & Sô-cô-la Marou',   '02838445566', N'169 Calmette',         N'Quận 1',       N'TP. Hồ Chí Minh'),
-    ('SUP005', N'Nhà Phân Phối Trà & Cà Phê Lâm Đồng',   '+842633778899', N'22 Phan Đình Phùng', N'TP. Đà Lạt',   N'Lâm Đồng'),
-    ('SUP006', N'Công ty TNHH Đường & Nguyên Liệu Á Châu','02743667788', N'88 Đại lộ Bình Dương', N'Thuận An',     N'Bình Dương');
+    ('SUP001', N'Dai Phong Flour Mill Co., Ltd.',          '02838221100',   N'120 Nguyen Van Linh',    N'District 7',   N'Ho Chi Minh City'),
+    ('SUP002', N'An Phu Imported Dairy & Butter JSC',      '02839332211',   N'45 Vo Van Tan',          N'District 3',   N'Ho Chi Minh City'),
+    ('SUP003', N'Dong Nai Fresh Egg Farm',                 '02513884455',   N'78 National Route 1A',   N'Trang Bom',    N'Dong Nai'),
+    ('SUP004', N'Marou Cacao & Chocolate Co., Ltd.',       '02838445566',   N'169 Calmette',           N'District 1',   N'Ho Chi Minh City'),
+    ('SUP005', N'Lam Dong Tea & Coffee Distributors',      '+842633778899', N'22 Phan Dinh Phung',     N'Da Lat',       N'Lam Dong'),
+    ('SUP006', N'Asia Sugar & Baking Ingredients Co.',     '02743667788',   N'88 Binh Duong Blvd',     N'Thuan An',     N'Binh Duong');
 GO
 
 -- ============================================================================
@@ -154,18 +154,18 @@ GO
 -- ============================================================================
 INSERT INTO INGREDIENT (Ingredient_id, Name, Base_unit, Total_qty)
 VALUES
-    ('ING001', N'Bột mì số 13 (Bread Flour)',      N'kg',   120.500),
-    ('ING002', N'Bột mì số 8 (Cake Flour)',        N'kg',    85.000),
-    ('ING003', N'Bơ lạt Pháp (Unsalted Butter)',   N'kg',    42.000),
-    ('ING004', N'Đường cát trắng tinh luyện',      N'kg',    95.000),
-    ('ING005', N'Trứng gà tươi loại 1',            N'quả',  600.000),
-    ('ING006', N'Sữa tươi không đường',            N'lít',   65.000),
-    ('ING007', N'Kem sữa tươi (Whipping Cream)',   N'lít',   28.500),
-    ('ING008', N'Phô mai Mascarpone',              N'kg',    15.000),
-    ('ING009', N'Sô-cô-la đen 70%',                N'kg',    18.000),
-    ('ING010', N'Men nở khô instant',              N'kg',     6.250),
-    ('ING011', N'Bột trà xanh Matcha Uji',         N'kg',     0.250),  -- Low-stock edge case
-    ('ING012', N'Hạt hạnh nhân lát nướng',         N'kg',     0.000);  -- Zero-stock boundary case
+    ('ING001', N'Bread Flour (Type 13)',         N'kg',    120.500),
+    ('ING002', N'Cake Flour (Type 8)',           N'kg',     85.000),
+    ('ING003', N'French Unsalted Butter',        N'kg',     42.000),
+    ('ING004', N'Refined White Sugar',           N'kg',     95.000),
+    ('ING005', N'Grade-A Fresh Chicken Eggs',    N'piece', 600.000),
+    ('ING006', N'Unsweetened Fresh Milk',        N'liter',  65.000),
+    ('ING007', N'Heavy Whipping Cream',          N'liter',  28.500),
+    ('ING008', N'Mascarpone Cheese',             N'kg',     15.000),
+    ('ING009', N'Dark Chocolate 70%',            N'kg',     18.000),
+    ('ING010', N'Instant Dry Yeast',             N'kg',      6.250),
+    ('ING011', N'Uji Matcha Green Tea Powder',   N'kg',      0.250),  -- Low-stock edge case
+    ('ING012', N'Toasted Sliced Almonds',        N'kg',      0.000);  -- Zero-stock boundary case
 GO
 
 -- ============================================================================
@@ -173,16 +173,16 @@ GO
 -- ============================================================================
 INSERT INTO PRODUCT (Product_id, Name, Unit, Product_group, List_price)
 VALUES
-    ('PRD001', N'Bánh mì Baguette truyền thống',   N'Ổ',    N'Bánh mì',   25000.00),
-    ('PRD002', N'Bánh mì hoa cúc bơ Pháp',         N'Ổ',    N'Bánh mì',   65000.00),
-    ('PRD003', N'Croissant bơ tỏi giòn',           N'Cái',  N'Bánh ngọt', 38000.00),
-    ('PRD004', N'Tart trứng Hồng Kông',            N'Cái',  N'Bánh ngọt', 28000.00),
-    ('PRD005', N'Bánh bông lan trứng muối',        N'Hộp',  N'Bánh ngọt', 85000.00),
-    ('PRD006', N'Tiramisu hộp vừa',                N'Hộp',  N'Bánh kem', 120000.00),
-    ('PRD007', N'Bánh kem dâu tây tươi 16cm',      N'Ổ',    N'Bánh kem', 380000.00),
-    ('PRD008', N'Bánh Mousse Sô-cô-la đen',        N'Cái',  N'Bánh kem',  55000.00),
-    ('PRD009', N'Cà phê sữa đá nguyên chất',       N'Ly',   N'Thức uống', 32000.00),
-    ('PRD010', N'Matcha Latte kem sữa',            N'Ly',   N'Thức uống', 48000.00);
+    ('PRD001', N'Classic French Baguette',       N'Loaf',  N'Bread',    25000.00),
+    ('PRD002', N'French Butter Brioche Loaf',    N'Loaf',  N'Bread',    65000.00),
+    ('PRD003', N'Crispy Garlic Butter Croissant',N'Piece', N'Pastry',   38000.00),
+    ('PRD004', N'Hong Kong Egg Tart',            N'Piece', N'Pastry',   28000.00),
+    ('PRD005', N'Salted Egg Sponge Cake',        N'Box',   N'Pastry',   85000.00),
+    ('PRD006', N'Medium Tiramisu Box',           N'Box',   N'Cake',    120000.00),
+    ('PRD007', N'Fresh Strawberry Cake (16cm)',  N'Loaf',  N'Cake',    380000.00),
+    ('PRD008', N'Dark Chocolate Mousse Slice',   N'Piece', N'Cake',     55000.00),
+    ('PRD009', N'Iced Milk Coffee',              N'Cup',   N'Beverage', 32000.00),
+    ('PRD010', N'Cream Cheese Matcha Latte',     N'Cup',   N'Beverage', 48000.00);
 GO
 
 -- ============================================================================
@@ -191,16 +191,16 @@ GO
 -- ============================================================================
 INSERT INTO ACTIVITY_LOG (Log_id, Target_type, Target_id, Action, Reason, Created_at, Employee_id)
 VALUES
-    ('LOG001', 'EMPLOYEE',   'EMP005', 'DEACTIVATE',  N'Nhân viên nghỉ việc theo đơn xin nghỉ từ 01/11/2026', '2026-11-01 08:30:00', 'EMP001'),
-    ('LOG002', 'EMPLOYEE',   'EMP010', 'DEACTIVATE',  N'Tạm ngưng tài khoản quản lý bếp do hết hợp đồng',   '2026-11-05 09:15:00', 'EMP001'),
-    ('LOG003', 'EMPLOYEE',   'EMP015', 'DEACTIVATE',  N'Thu ngân chuyển công tác sang chi nhánh khác',       '2026-11-10 17:45:00', 'EMP002'),
-    ('LOG004', 'PRODUCT',    'PRD001', 'CREATE',      N'Thêm danh mục bánh mì bán hàng ngày đầu kỳ',        '2026-11-12 07:00:00', 'EMP001'),
-    ('LOG005', 'PRODUCT',    'PRD007', 'UPDATE_PRICE',N'Điều chỉnh giá bán theo giá dâu tây tươi nhập khẩu', '2026-11-15 10:20:00', 'EMP003'),
-    ('LOG006', 'PRODUCT',    'PRD010', 'CREATE',      NULL,                                                   '2026-11-18 11:00:00', 'EMP004'),
-    ('LOG007', 'INGREDIENT', 'ING011', 'STOCK_ALERT', N'Cảnh báo tồn kho bột Matcha Uji dưới ngưỡng 0.5 kg', '2026-11-22 14:10:00', 'EMP006'),
-    ('LOG008', 'INGREDIENT', 'ING012', 'STOCK_ALERT', N'Hạt hạnh nhân lát đã hết hàng trong kho nguyên liệu', '2026-11-24 15:30:00', 'EMP007'),
-    ('LOG009', 'SUPPLIER',   'SUP004', 'VERIFY',      N'Xác minh giấy chứng nhận an toàn thực phẩm NCC',     '2026-11-25 09:40:00', 'EMP006'),
-    ('LOG010', 'PRODUCT',    'PRD006', 'UPDATE',      NULL,                                                   '2026-11-28 16:05:00', 'EMP002');
+    ('LOG001', 'EMPLOYEE',   'EMP005', 'DEACTIVATE',   N'Employee resigned per leave request effective 2026-11-01', '2026-11-01 08:30:00', 'EMP001'),
+    ('LOG002', 'EMPLOYEE',   'EMP010', 'DEACTIVATE',   N'Suspended kitchen manager account after contract expiry',  '2026-11-05 09:15:00', 'EMP001'),
+    ('LOG003', 'EMPLOYEE',   'EMP015', 'DEACTIVATE',   N'Cashier transferred to another branch',                   '2026-11-10 17:45:00', 'EMP002'),
+    ('LOG004', 'PRODUCT',    'PRD001', 'CREATE',       N'Added daily bread catalog item for opening period',       '2026-11-12 07:00:00', 'EMP001'),
+    ('LOG005', 'PRODUCT',    'PRD007', 'UPDATE_PRICE', N'Adjusted retail price based on imported strawberry cost', '2026-11-15 10:20:00', 'EMP003'),
+    ('LOG006', 'PRODUCT',    'PRD010', 'CREATE',       NULL,                                                       '2026-11-18 11:00:00', 'EMP004'),
+    ('LOG007', 'INGREDIENT', 'ING011', 'STOCK_ALERT',  N'Matcha powder stock dropped below 0.5 kg threshold',      '2026-11-22 14:10:00', 'EMP006'),
+    ('LOG008', 'INGREDIENT', 'ING012', 'STOCK_ALERT',  N'Sliced almonds are out of stock in ingredient warehouse', '2026-11-24 15:30:00', 'EMP007'),
+    ('LOG009', 'SUPPLIER',   'SUP004', 'VERIFY',       N'Verified food safety compliance certificate of supplier', '2026-11-25 09:40:00', 'EMP006'),
+    ('LOG010', 'PRODUCT',    'PRD006', 'UPDATE',       NULL,                                                       '2026-11-28 16:05:00', 'EMP002');
 GO
 
 -- ============================================================================

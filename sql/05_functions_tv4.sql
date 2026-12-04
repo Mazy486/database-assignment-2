@@ -202,7 +202,7 @@ SELECT dbo.fn_MaxBakeableQty('')       AS Empty_id,     -- -1
 
 -- F1.5 Out-of-stock ingredient -> 0  (inside a transaction, nothing is kept)
 BEGIN TRAN;
-    EXEC dbo.sp_InsertProduct 'PRD_DEMO', N'Bánh hạnh nhân demo', N'Cái', N'Bánh ngọt', 30000;
+    EXEC dbo.sp_InsertProduct 'PRD_DEMO', N'Demo Almond Cake', N'Piece', N'Pastry', 30000;
     INSERT INTO RECIPE_ITEM (Product_id, Ingredient_id, Qty_per_unit)
     VALUES ('PRD_DEMO', 'ING002', 0.050),
            ('PRD_DEMO', 'ING012', 0.020);           -- ING012 almonds = 0.000 kg

@@ -8,7 +8,7 @@
 --   14. PURCHASE_ITEM    19. ORDER_DISCOUNT
 --   15. PROMOTION_CODE   20. DAILY_STOCK  (inserted BEFORE SALE_ORDER/ORDER_ITEM)
 --
--- Run order: schema -> part1 (TV2) -> triggers (TV2) -> 03_test_triggers -> THIS FILE
+-- Run order: schema -> part1 (TV2) -> procedures -> triggers -> THIS FILE
 -- Data is consistent whether or not the triggers are installed:
 --   * Final_price = Qty * Unit_price, Total_amount = SUM(Final_price) - SUM(discount)
 --   * Fresh batches only use ING001..ING010 (total usage << Total_qty) -> Trigger 1 never fails
@@ -22,23 +22,22 @@ GO
 
 -- ============================================================================
 -- 0. CLEANUP (re-runnable): remove rows of THIS file's 10 tables, children first.
---    Deleting DAILY_STOCK also lets Trigger 1 give the ingredients back.
---    Only my own IDs are deleted (TV2's data and TEST_* rows are untouched).
+--    Deleting DAILY_STOCK also lets Trigger 1 restore ingredient quantities.
 -- ============================================================================
-DELETE FROM ORDER_DISCOUNT WHERE Order_discount_id LIKE 'ODS%';
-DELETE FROM ORDER_ITEM     WHERE Order_id LIKE 'ORD%';
-DELETE FROM SALE_ORDER     WHERE Order_id LIKE 'ORD%';
-DELETE FROM DAILY_STOCK    WHERE Stock_id LIKE 'STK%';
-DELETE FROM COUNTER_POLICY WHERE Policy_id LIKE 'POL%';
-DELETE FROM PROMOTION_CODE WHERE Promotion_id LIKE 'PRM%';
-DELETE FROM PURCHASE_ITEM  WHERE Purchase_id LIKE 'PUR%';
-DELETE FROM PURCHASE       WHERE Purchase_id LIKE 'PUR%';
+DELETE FROM ORDER_DISCOUNT   WHERE Order_discount_id LIKE 'ODS%';
+DELETE FROM ORDER_ITEM       WHERE Order_id LIKE 'ORD%';
+DELETE FROM SALE_ORDER       WHERE Order_id LIKE 'ORD%';
+DELETE FROM DAILY_STOCK      WHERE Stock_id LIKE 'STK%';
+DELETE FROM COUNTER_POLICY   WHERE Policy_id LIKE 'POL%';
+DELETE FROM PROMOTION_CODE   WHERE Promotion_id LIKE 'PRM%';
+DELETE FROM PURCHASE_ITEM    WHERE Purchase_id LIKE 'PUR%';
+DELETE FROM PURCHASE         WHERE Purchase_id LIKE 'PUR%';
 DELETE FROM PRODUCT_ALLERGEN WHERE Product_id LIKE 'PRD%';
-DELETE FROM RECIPE_ITEM    WHERE Product_id LIKE 'PRD%';
+DELETE FROM RECIPE_ITEM      WHERE Product_id LIKE 'PRD%';
 GO
 
 -- ============================================================================
--- 1. RECIPE_ITEM (24 rows: PRD001..PRD008; drinks PRD009/PRD010 have no recipe)
+-- 1. RECIPE_ITEM (27 rows: PRD001..PRD008; drinks PRD009/PRD010 have no recipe)
 -- ============================================================================
 INSERT INTO RECIPE_ITEM (Product_id, Ingredient_id, Qty_per_unit)
 VALUES
@@ -58,12 +57,12 @@ GO
 INSERT INTO PRODUCT_ALLERGEN (Product_id, Allergen)
 VALUES
     ('PRD001', N'Gluten'),
-    ('PRD002', N'Gluten'), ('PRD002', N'Sữa'),
-    ('PRD003', N'Gluten'), ('PRD003', N'Sữa'),
-    ('PRD004', N'Trứng'),  ('PRD004', N'Gluten'),
-    ('PRD005', N'Trứng'),
-    ('PRD006', N'Trứng'),  ('PRD006', N'Sữa'),
-    ('PRD007', N'Sữa');
+    ('PRD002', N'Gluten'), ('PRD002', N'Dairy'),
+    ('PRD003', N'Gluten'), ('PRD003', N'Dairy'),
+    ('PRD004', N'Egg'),    ('PRD004', N'Gluten'),
+    ('PRD005', N'Egg'),
+    ('PRD006', N'Egg'),    ('PRD006', N'Dairy'),
+    ('PRD007', N'Dairy');
 GO
 
 -- ============================================================================
@@ -100,12 +99,12 @@ GO
 -- ============================================================================
 INSERT INTO PROMOTION_CODE (Promotion_id, Code, Discount_type, Discount_value, Valid_from, Valid_to, Product_scope, Status, admin_id, Created_at)
 VALUES
-    ('PRM001', 'WELCOME10',  'Percent', 10.00,    '2026-11-01', '2026-12-31', N'Toàn cửa hàng', 'Active',   'EMP001', '2026-10-30 09:00:00'),
-    ('PRM002', 'BANHMI5K',   'Fixed',   5000.00,  '2026-11-01', '2026-11-30', N'Bánh mì',       'Active',   'EMP002', '2026-10-30 09:10:00'),
-    ('PRM003', 'KEM50K',     'Fixed',   50000.00, '2026-11-15', '2026-12-31', N'Bánh kem',      'Active',   'EMP003', '2026-11-14 14:00:00'),
-    ('PRM004', 'DRINK15',    'Percent', 15.00,    '2026-11-01', '2026-11-30', N'Thức uống',     'Inactive', 'EMP004', '2026-10-30 09:20:00'),
-    ('PRM005', 'BLACKFRI20', 'Percent', 20.00,    '2026-11-27', '2026-11-29', N'Toàn cửa hàng', 'Expired',  'EMP002', '2026-11-20 10:00:00'),
-    ('PRM006', 'NOEL2026',   'Percent', 12.00,    '2026-12-01', '2026-12-31', N'Toàn cửa hàng', 'Active',   'EMP001', '2026-11-25 11:00:00');
+    ('PRM001', 'WELCOME10',  'Percent', 10.00,    '2026-11-01', '2026-12-31', N'Storewide', 'Active',   'EMP001', '2026-10-30 09:00:00'),
+    ('PRM002', 'BREAD5K',    'Fixed',   5000.00,  '2026-11-01', '2026-11-30', N'Bread',     'Active',   'EMP002', '2026-10-30 09:10:00'),
+    ('PRM003', 'CAKE50K',    'Fixed',   50000.00, '2026-11-15', '2026-12-31', N'Cake',      'Active',   'EMP003', '2026-11-14 14:00:00'),
+    ('PRM004', 'DRINK15',    'Percent', 15.00,    '2026-11-01', '2026-11-30', N'Beverage',  'Inactive', 'EMP004', '2026-10-30 09:20:00'),
+    ('PRM005', 'BLACKFRI20', 'Percent', 20.00,    '2026-11-27', '2026-11-29', N'Storewide', 'Expired',  'EMP002', '2026-11-20 10:00:00'),
+    ('PRM006', 'NOEL2026',   'Percent', 12.00,    '2026-12-01', '2026-12-31', N'Storewide', 'Active',   'EMP001', '2026-11-25 11:00:00');
 GO
 
 -- ============================================================================
@@ -113,11 +112,11 @@ GO
 -- ============================================================================
 INSERT INTO COUNTER_POLICY (Policy_id, Condition_desc, Benefit_desc, Is_active, Valid_from, Valid_to, Configured_at, admin_id)
 VALUES
-    ('POL001', N'Mua từ 3 ổ bánh mì trở lên',               N'Giảm 5.000đ trên hóa đơn',        1, '2026-11-01', '2026-12-31', '2026-10-30 08:00:00', 'EMP001'),
-    ('POL002', N'Bánh còn dư (Surplus) bán trước 12:00',     N'Giảm 50% giá niêm yết',           1, '2026-11-01', '2026-12-31', '2026-10-30 08:10:00', 'EMP001'),
-    ('POL003', N'Bánh còn dư (Surplus) bán sau 17:00',       N'Giảm 100% (miễn phí)',            1, '2026-11-01', '2026-12-31', '2026-10-30 08:20:00', 'EMP002'),
-    ('POL004', N'Hóa đơn từ 300.000đ trở lên',               N'Giảm 10.000đ trên hóa đơn',       1, '2026-11-01', '2026-12-31', '2026-11-01 08:00:00', 'EMP003'),
-    ('POL005', N'Đặt bánh kem trước 1 ngày',                 N'Tặng bộ nến sinh nhật',           0, '2026-10-01', '2026-10-31', '2026-09-28 08:00:00', 'EMP004');
+    ('POL001', N'Buy 3 or more loaves of bread',              N'5,000 VND off the order',         1, '2026-11-01', '2026-12-31', '2026-10-30 08:00:00', 'EMP001'),
+    ('POL002', N'Surplus items sold before 12:00 PM',         N'50% off list price',              1, '2026-11-01', '2026-12-31', '2026-10-30 08:10:00', 'EMP001'),
+    ('POL003', N'Surplus items sold after 5:00 PM',           N'100% off (free of charge)',       1, '2026-11-01', '2026-12-31', '2026-10-30 08:20:00', 'EMP002'),
+    ('POL004', N'Order total of 300,000 VND or more',         N'10,000 VND off the order',        1, '2026-11-01', '2026-12-31', '2026-11-01 08:00:00', 'EMP003'),
+    ('POL005', N'Pre-order birthday cake 1 day in advance',   N'Complimentary birthday candle set',0, '2026-10-01', '2026-10-31', '2026-09-28 08:00:00', 'EMP004');
 GO
 
 -- ============================================================================
@@ -145,17 +144,17 @@ GO
 -- ============================================================================
 INSERT INTO SALE_ORDER (Order_id, Customer_name, Customer_phone, Order_type, Status, Pickup_time, Total_amount, actual_pickup_time, Payment_method, cashier_id)
 VALUES
-    ('ORD001', N'Khách lẻ',        NULL,         'Walk-in',           'Completed', NULL,                  146000.00, NULL,                  'Cash',     'EMP011'),
-    ('ORD002', N'Nguyễn Thị Hoa',  NULL,         'Walk-in',           'Completed', NULL,                  100800.00, NULL,                  'Card',     'EMP012'),
-    ('ORD003', N'Trần Văn Long',   NULL,         'Walk-in',           'Completed', NULL,                  330000.00, NULL,                  'E-Wallet', 'EMP011'),
-    ('ORD004', N'Lê Minh Châu',    '0988123456', 'Phone_reservation', 'New',       '2026-12-01 09:00:00', 880000.00, NULL,                  NULL,       'EMP013'),
-    ('ORD005', N'Phạm Thu Trang',  NULL,         'Walk-in',           'Completed', NULL,                  228000.00, NULL,                  'Cash',     'EMP012'),
-    ('ORD006', N'Võ Anh Tuấn',     '0977111222', 'Phone_reservation', 'Completed', '2026-11-30 16:00:00', 395000.00, '2026-11-30 16:10:00', 'Transfer', 'EMP013'),
-    ('ORD007', N'Khách lẻ',        NULL,         'Walk-in',           'Completed', NULL,                   50000.00, NULL,                  'Cash',     'EMP014'),
-    ('ORD008', N'Khách lẻ',        NULL,         'Walk-in',           'Completed', NULL,                       0.00, NULL,                  'Free',     'EMP014'),
-    ('ORD009', N'Đặng Hải Yến',    NULL,         'Walk-in',           'Cancelled', NULL,                  170000.00, NULL,                  'Cash',     'EMP014'),
-    ('ORD010', N'Bùi Khánh Linh',  '0966333444', 'Phone_reservation', 'New',       '2026-12-02 10:00:00', 255000.00, NULL,                  NULL,       'EMP014'),
-    ('ORD011', N'Ngô Quốc Việt',   NULL,         'Walk-in',           'Completed', NULL,                  350000.00, NULL,                  'Cash',     'EMP012');
+    ('ORD001', N'Walk-in Customer', NULL,         'Walk-in',           'Completed', NULL,                  146000.00, NULL,                  'Cash',     'EMP011'),
+    ('ORD002', N'Nguyen Thi Hoa',   NULL,         'Walk-in',           'Completed', NULL,                  100800.00, NULL,                  'Card',     'EMP012'),
+    ('ORD003', N'Tran Van Long',    NULL,         'Walk-in',           'Completed', NULL,                  330000.00, NULL,                  'E-Wallet', 'EMP011'),
+    ('ORD004', N'Le Minh Chau',     '0988123456', 'Phone_reservation', 'New',       '2026-12-01 09:00:00', 880000.00, NULL,                  NULL,       'EMP013'),
+    ('ORD005', N'Pham Thu Trang',   NULL,         'Walk-in',           'Completed', NULL,                  228000.00, NULL,                  'Cash',     'EMP012'),
+    ('ORD006', N'Vo Anh Tuan',      '0977111222', 'Phone_reservation', 'Completed', '2026-11-30 16:00:00', 395000.00, '2026-11-30 16:10:00', 'Transfer', 'EMP013'),
+    ('ORD007', N'Walk-in Customer', NULL,         'Walk-in',           'Completed', NULL,                   50000.00, NULL,                  'Cash',     'EMP014'),
+    ('ORD008', N'Walk-in Customer', NULL,         'Walk-in',           'Completed', NULL,                       0.00, NULL,                  'Free',     'EMP014'),
+    ('ORD009', N'Dang Hai Yen',     NULL,         'Walk-in',           'Cancelled', NULL,                  170000.00, NULL,                  'Cash',     'EMP014'),
+    ('ORD010', N'Bui Khanh Linh',   '0966333444', 'Phone_reservation', 'New',       '2026-12-02 10:00:00', 255000.00, NULL,                  NULL,       'EMP014'),
+    ('ORD011', N'Ngo Quoc Viet',    NULL,         'Walk-in',           'Completed', NULL,                  350000.00, NULL,                  'Cash',     'EMP012');
 GO
 
 -- ============================================================================
@@ -222,7 +221,7 @@ SELECT oi.Order_id, oi.Line_no
 FROM ORDER_ITEM oi JOIN DAILY_STOCK ds ON ds.Stock_id = oi.Stock_id
 WHERE ds.Product_id <> oi.Product_id;
 
--- (c) Qty_sold of non-cancelled orders must match DAILY_STOCK.Qty_sold
+-- (c) Qty_sold of Completed orders must match DAILY_STOCK.Qty_sold
 SELECT ds.Stock_id, ds.Qty_sold, ISNULL(x.Q, 0) AS Sold_from_orders
 FROM DAILY_STOCK ds
 LEFT JOIN (SELECT oi.Stock_id, SUM(oi.Qty) Q

@@ -20,8 +20,8 @@ def main() -> None:
 
     st.title("🥐 Bakery Shop Management System")
     st.caption(
-        "Ứng dụng quản lý tiệm bánh ngọt (Assignment 2 — MS SQL Server `BakeryShopDB`). "
-        "Chọn chức năng ở thanh điều hướng bên trái."
+        "Bakery management application (Assignment 2 — MS SQL Server `BakeryShopDB`). "
+        "Select a module from the navigation sidebar on the left."
     )
 
     try:
@@ -45,41 +45,41 @@ def main() -> None:
 
         srv_name = server_info.iloc[0]["ServerName"]
         db_name = server_info.iloc[0]["DatabaseName"]
-        st.success(f"Kết nối trực tiếp thành công tới SQL Server `{srv_name}` — Database `{db_name}`.")
+        st.success(f"Connected directly to SQL Server `{srv_name}` — Database `{db_name}`.")
 
-        st.subheader("📊 Tình trạng dữ liệu hiện tại trong `BakeryShopDB`")
+        st.subheader("📊 Current Table Row Counts in `BakeryShopDB`")
         cols = st.columns(4)
         for idx, row in counts_df.iterrows():
             with cols[idx % 4]:
                 st.metric(label=row["TableName"], value=int(row["TotalRows"]))
     except Exception as exc:
-        st.error(f"Không thể truy vấn thông tin CSDL: {extract_sql_error(exc)}")
+        st.error(f"Unable to query database metadata: {extract_sql_error(exc)}")
 
     st.divider()
-    st.subheader("🧭 Cấu trúc các màn hình (Phần 3)")
+    st.subheader("🧭 Application Screens Overview (Part 3)")
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown(
             """
-            **1. Quản lý Sản phẩm CRUD (Mục 3.1 — TV2)**
-            - Thêm / Sửa / Xóa bảng `PRODUCT`.
-            - Gọi trực tiếp `sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct` (Mục 2.1 của TV1).
+            **1. Product CRUD Management (Section 3.1 — Member 2)**
+            - Insert / Update / Delete rows in `PRODUCT`.
+            - Directly invokes `sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct` (Section 2.1 by Member 1).
             """
         )
     with c2:
         st.markdown(
             """
-            **2. Danh sách & Tìm kiếm (Mục 3.2 — TV3)**
-            - Tra cứu, lọc (`WHERE`/`HAVING`), sắp xếp qua Stored Procedure (Mục 2.3).
-            - Cập nhật / Xóa trực tiếp trên danh sách qua SP 2.1.
+            **2. Product List & Search (Section 3.2 — Member 3)**
+            - Search, filter (`WHERE`), and sort via Stored Procedure (Section 2.3).
+            - Inline Update / Delete on each row via Section 2.1 SPs.
             """
         )
     with c3:
         st.markdown(
             """
-            **3. Thống kê & Hàm Cursor (Mục 3.3 — TV4)**
-            - Hiển thị kết quả Procedure thống kê thứ 2 (Mục 2.3).
-            - Gọi Function dùng `CURSOR` (Mục 2.4).
+            **3. Statistics & Cursor Functions (Section 3.3 — Member 4)**
+            - Displays revenue summary from the second Section 2.3 Stored Procedure (`WHERE`/`GROUP BY`/`HAVING`).
+            - Invokes scalar `CURSOR` Functions (Section 2.4).
             """
         )
 

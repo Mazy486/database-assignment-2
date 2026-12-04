@@ -83,11 +83,11 @@ BEGIN
     DECLARE @ErrorDetail NVARCHAR(2000);
     SELECT TOP (1)
         @ErrorDetail = CONCAT(
-            N'Không đủ nguyên liệu để ghi nhận mẻ bánh. ',
-            N'Nguyên liệu [', Ingredient_id, N' - ', Name, N'] hiện còn ',
+            N'Insufficient ingredient stock to record baking batch. ',
+            N'Ingredient [', Ingredient_id, N' - ', Name, N'] currently has ',
             FORMAT(CurrentQty, '0.###'), N' ', Base_unit,
-            N', cần thêm ', FORMAT(-DeltaQty, '0.###'), N' ', Base_unit,
-            N' (thiếu ', FORMAT(-ProjectedQty, '0.###'), N' ', Base_unit, N').'
+            N', requires ', FORMAT(-DeltaQty, '0.###'), N' ', Base_unit,
+            N' (short by ', FORMAT(-ProjectedQty, '0.###'), N' ', Base_unit, N').'
         )
     FROM #AffectedIngredients
     WHERE ProjectedQty < 0
