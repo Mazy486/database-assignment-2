@@ -47,17 +47,17 @@ def show_flash() -> None:
 
 def main() -> None:
     st.set_page_config(
-        page_title="Product List & Search (Section 3.2)",
+        page_title="Product List & Search",
         page_icon="🔍",
         layout="wide",
     )
 
     conn_cfg = render_connection_sidebar()
 
-    st.title("🔍 Product List, Search & Inline Edit/Delete (Section 3.2 - Member 3)")
+    st.title("🔍 Product List, Search & Inline Edit/Delete")
     st.caption(
-        "Queries via `sp_SearchProductStock` (Section 2.3). Row buttons ✏️ / 🗑️ invoke "
-        "`sp_UpdateProduct` / `sp_DeleteProduct` (Section 2.1)."
+        "Queries via `sp_SearchProductStock`. Row buttons ✏️ / 🗑️ invoke "
+        "`sp_UpdateProduct` / `sp_DeleteProduct`."
     )
 
     # ------------------------------------------------------------------

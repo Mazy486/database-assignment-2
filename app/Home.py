@@ -56,30 +56,30 @@ def main() -> None:
         st.error(f"Unable to query database metadata: {extract_sql_error(exc)}")
 
     st.divider()
-    st.subheader("🧭 Application Screens Overview (Part 3)")
+    st.subheader("🧭 Application Screens Overview")
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown(
             """
-            **1. Product CRUD Management (Section 3.1 — Member 2)**
+            **1. Product CRUD Management**
             - Insert / Update / Delete rows in `PRODUCT`.
-            - Directly invokes `sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct` (Section 2.1 by Member 1).
+            - Directly invokes `sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct`.
             """
         )
     with c2:
         st.markdown(
             """
-            **2. Product List & Search (Section 3.2 — Member 3)**
-            - Search, filter (`WHERE`), and sort via Stored Procedure (Section 2.3).
-            - Inline Update / Delete on each row via Section 2.1 SPs.
+            **2. Product List & Search**
+            - Search, filter (`WHERE`), and sort via `sp_SearchProductStock`.
+            - Inline Update / Delete on each row via Stored Procedures.
             """
         )
     with c3:
         st.markdown(
             """
-            **3. Statistics & Cursor Functions (Section 3.3 — Member 4)**
-            - Displays revenue summary from the second Section 2.3 Stored Procedure (`WHERE`/`GROUP BY`/`HAVING`).
-            - Invokes scalar `CURSOR` Functions (Section 2.4).
+            **3. Statistics & Cursor Functions**
+            - Displays revenue summary from `sp_RevenueByProductGroup` (`WHERE`/`GROUP BY`/`HAVING`).
+            - Invokes scalar `CURSOR` Functions (`fn_MaxBakeableQty`, `fn_ProductSellThroughRate`).
             """
         )
 

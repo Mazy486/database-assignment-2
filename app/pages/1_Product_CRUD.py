@@ -69,7 +69,7 @@ def validate_client_inputs(
 
 def main() -> None:
     st.set_page_config(
-        page_title="Product Management (Section 3.1)",
+        page_title="Product Management",
         page_icon="🥐",
         layout="wide",
     )
@@ -84,7 +84,7 @@ def main() -> None:
             help="Enable this during demo to prove Stored Procedures in SQL Server validate inputs and throw detailed errors.",
         )
 
-    st.title("🥐 Product Catalog Management (Section 3.1 - Member 2)")
+    st.title("🥐 Product Catalog Management")
     st.caption(
         "Connected directly to MS SQL Server (`BakeryShopDB`) via Stored Procedures "
         "`sp_InsertProduct`, `sp_UpdateProduct`, `sp_DeleteProduct`."

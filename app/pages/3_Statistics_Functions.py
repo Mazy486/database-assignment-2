@@ -384,7 +384,7 @@ def tab_sell_through(conn_cfg: dict, df_products: pd.DataFrame, bypass: bool) ->
 
 def main() -> None:
     st.set_page_config(
-        page_title="Statistics & Cursor Functions (Section 3.3)",
+        page_title="Statistics & Cursor Functions",
         page_icon="📈",
         layout="wide",
     )
@@ -399,10 +399,10 @@ def main() -> None:
             help="Allows manual Product IDs, reversed dates, or negative thresholds to verify SQL Server parameter validation.",
         )
 
-    st.title("📈 Statistics & Advanced Lookup (Section 3.3 - Member 4)")
+    st.title("📈 Statistics & Advanced Lookup")
     st.caption(
-        "Invokes revenue procedure `sp_RevenueByProductGroup` (Section 2.3) and two CURSOR functions "
-        "`fn_MaxBakeableQty`, `fn_ProductSellThroughRate` (Section 2.4)."
+        "Invokes revenue procedure `sp_RevenueByProductGroup` and two CURSOR functions "
+        "`fn_MaxBakeableQty`, `fn_ProductSellThroughRate`."
     )
 
     try:
